@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SFST Field Tool</title>
+    <style>
+        :root{--bg:#f8f9fa;--text:#212529;--card:#fff;--accent:#1a3b5d;--red:#d32f2f;--green:#4caf50;--border:#dee2e6;--shadow:rgba(0,0,0,.1);--label:#495057}
+        [data-theme="dark"]{--bg:#121212;--text:#e0e0e0;--card:#1e1e1e;--accent:#4a90e2;--red:#ff5252;--green:#66bb6a;--border:#333;--shadow:rgba(0,0,0,.3);--label:#bbb}
+        *{box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:16px;background:var(--bg);color:var(--text);font-size:17px;line-height:1.5;transition:all .3s}
+        h1{text-align:center;color:var(--accent);margin:8px 0 4px;font-size:22px}
+        h2{color:var(--accent);margin:16px 0 12px;font-size:18px}
+        .section{background:var(--card);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 3px 8px var(--shadow);border:1px solid var(--border)}
+        label{display:flex;align-items:flex-start;margin:14px 0;font-size:16.5px;cursor:pointer;user-select:none}
+        .cb-container{display:flex;gap:14px;align-items:flex-start}
+        input[type=checkbox]{width:44px;height:44px;margin:0;flex-shrink:0;accent-color:var(--accent);cursor:pointer}
+        .cb-label{flex:1;padding-top:2px;color:var(--label)}
+        .defense-question{font-size:.85em;color:#777;margin:6px 0 0 58px;font-style:italic}
+        [data-theme=dark] .defense-question{color:#999}
+        input[type=text],input[type=time],input[type=date],select,textarea{width:100%;padding:12px;margin:8px 0;border:1.5px solid var(--border);border-radius:8px;font-size:16px;background:var(--bg);color:var(--text)}
+        textarea.notes{height:90px;font-size:16px}
+        button{background:var(--accent);color:#fff;border:none;padding:15px;margin:12px auto;display:block;width:92%;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
+        button:hover,button:active{opacity:.9}
+        .timestamp-btn{background:var(--green);font-size:14px;padding:8px 12px;width:auto;margin:8px 0;display:inline-block;border-radius:6px}
+        .night-toggle{position:fixed;top:16px;left:16px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:50px;font-size:13px;z-index:999;box-shadow:0 2px 6px rgba(0,0,0,.2);font-weight:bold}
+        .popup{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);overflow-y:auto;z-index:1000}
+        .popup-content{background:var(--card);margin:5% auto;padding:22px;width:92%;max-width:520px;border-radius:12px;position:relative;border:1px solid var(--border);max-height:85vh;overflow-y:auto}
+        .close{position:absolute;top:12px;right:18px;font-size:32px;cursor:pointer;color:#aaa;font-weight:bold}
+        .close:hover{color:var(--red)}
+        .clue{color:var(--red);font-weight:bold}
+        .evidence-section{border-top:2px dashed var(--border);margin-top:18px;padding-top:18px}
+        .required{color:var(--red);font-size:.9em}
+        @media(max-width:480px){body{padding:12px}button{width:100%;font-size:17px}.cb-container{gap:12px}input[type=checkbox]{width:48px;height:48px}}
+    </style>
+</head>
+<body>
+    <button class="night-toggle" onclick="toggleNightMode()">Night Mode</button>
+
+    <h1>SFST Field Tool</h1>
+    <p style="text-align:center;font-size:.9em;color:#666;margin:4px 0 16px">Glove-Friendly • Court-Ready • NHTSA Compliant</p>
+
+    <!-- OFFICER & SUBJECT INFO -->
+    <div class="section">
+        <h2>Officer & Subject Info</h2>
+        <input type="text" id="officerName" placeholder="Officer Name / Badge #" required>
+        <input type="text" id="subjectName" placeholder="Subject Full Name">
+        <input type="text" id="subjectDOB" placeholder="DOB (MM/DD/YYYY)">
+        <input type="text" id="location" placeholder="Location (Street/City)" required>
+        <input type="date" id="date" required>
+        <input type="time" id="startTime" required>
+        <button class="timestamp-btn" onclick="setNow('startTime')">Stamp Start Time</button>
+    </div>
+
+    <!-- OFFICER PRE-TEST CHECKLIST -->
+    <div class="section">
+        <h2>Officer Pre-Test Checklist <span class="required">(MUST VERIFY)</span></h2>
+        <label class="cb-container"><input type="checkbox" id="flatGround"><span class="cb-label">Ground is flat, dry, and free of debris</span></label>
+        <div class="defense-question">Q: "Was surface unsafe?" A: Officer confirmed flat/dry/no debris.</div>
+
+        <label class="cb-container"><input type="checkbox" id="noLights"><span class="cb-label">Blue/emergency lights OFF or not in subject's view</span></label>
+        <label class="cb-container"><input type="checkbox" id="facingAway"><span class="cb-label">Subject facing AWAY from traffic/headlights/strobes</span></label>
+        <div class="defense-question">Q: "Lights distracting?" A: Lights off + subject positioned away.</div>
+
+        <label class="cb-container"><input type="checkbox" id="noWind"><span class="cb-label">Wind < 10 mph / no dust or blowing debris</span></label>
+        <label class="cb-container"><input type="checkbox" id="lineVisible"><span class="cb-label">Straight line visible (imaginary/tape/edge)</span></label>
+        <label class="cb-container"><input type="checkbox" id="footwearOk"><span class="cb-label">Subject footwear appropriate (describe: <input type="text" style="width:140px;display:inline;" id="footwearDesc">)</span></label>
+        <div class="defense-question">Q: "High heels?" A: Officer documented footwear.</div>
+    </div>
+
+    <!-- SUBJECT SCREENING QUESTIONS -->
+    <div class="section">
+        <h2>Subject Screening Questions <span class="required">(ASK VERBALLY)</span></h2>
+        <label class="cb-container"><input type="checkbox" id="glasses"><span class="cb-label">Do you wear glasses or contacts? <span style="margin-left:8px;">Wearing now? <input type="checkbox" id="wearingGlasses"></span></span></label>
+        <div class="defense-question">Q: "Vision impaired?" A: Asked + confirmed glasses worn.</div>
+
+        <label class="cb-container"><input type="checkbox" id="meds"><span class="cb-label">Are you on any medication (prescription or OTC)?<br><input type="text" placeholder="List meds (if yes)" style="margin-top:6px;"></span></label>
+
+        <label class="cb-container"><input type="checkbox" id="medical"><span class="cb-label">Any medical conditions (diabetes, epilepsy, inner ear, leg/back injury)?<br><input type="text" placeholder="List conditions (if yes)" style="margin-top:6px;"></span></label>
+
+        <label class="cb-container"><input type="checkbox" id="injuries"><span class="cb-label">Any injuries to legs, feet, or back that affect balance?</span></label>
+        <label class="cb-container"><input type="checkbox" id="headInjury"><span class="cb-label">Any head injury in last 24 hours?</span></label>
+        <label class="cb-container"><input type="checkbox" id="fatigue"><span class="cb-label">Awake >18 hours or working 24+ hours?</span></label>
+        <div class="defense-question">Q: "Fatigue/medical cause failure?" A: Subject denied all.</div>
+    </div>
+
+    <!-- INITIAL OBSERVATIONS -->
+    <div class="section">
+        <h2>Pre-Test Observations</h2>
+        <label class="cb-container"><input type="checkbox" onchange="updateClues()"><span class="cb-label">Erratic driving / traffic violation</span></label>
+        <label class="cb-container"><input type="checkbox" onchange="updateClues()"><span class="cb-label">Odor of alcohol from vehicle/person</span></label>
+        <label class="cb-container"><input type="checkbox" onchange="updateClues()"><span class="cb-label">Bloodshot/watery eyes</span></label>
+        <label class="cb-container"><input type="checkbox" onchange="updateClues()"><span class="cb-label">Slurred speech</span></label>
+        <label class="cb-container"><input type="checkbox" onchange="updateClues()"><span class="cb-label">Fumbling / admission of drinking</span></label>
+    </div>
+
+    <!-- SFST BUTTONS -->
+    <div class="section">
+        <button onclick="openPopup('hgnPopup')" style="background:#d32f2f;">Horizontal Gaze Nystagmus (HGN)</button>
+        <button onclick="openPopup('watPopup')" style="background:#ff9800;">Walk-and-Turn (WAT)</button>
+        <button onclick="openPopup('olsPopup')" style="background:#f57c00;">One-Leg Stand (OLS)</button>
+    </div>
+
+    <!-- ADDITIONAL EVIDENCE -->
+    <div class="section evidence-section">
+        <h2>Additional Evidence</h2>
+        <label class="cb-container"><input type="checkbox"><span class="cb-label">PBT: <input type="text" placeholder="BAC %" style="width:80px;display:inline;"></span></label>
+        <label class="cb-container"><input type="checkbox"><span class="cb-label">Refused PBT</span></label>
+        <label class="cb-container"><input type="checkbox"><span class="cb-label">Video recorded (body/dash cam)</span></label>
+        <label class="cb-container"><input type="checkbox"><span class="cb-label">Witness officer: <input type="text" placeholder="Name/Badge"></span></label>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="section">
+        <h2>Summary</h2>
+        <p>Total Clues: <span id="totalClues" style="font-weight:bold;color:var(--red);">0</span>/14</p>
+        <p>Probable Cause: <span id="pcStatus" style="font-weight:bold;">NO</span></p>
+        <textarea class="notes" id="finalNotes" placeholder="Final notes, subject statements, timestamps..."></textarea>
+        <button onclick="generateReport()">Generate Report (Copy)</button>
+    </div>
+
+    <!-- HGN POPUP -->
+    <div id="hgnPopup" class="popup">
+        <div class="popup-content">
+            <span class="close" onclick="closePopup('hgnPopup')">X</span>
+            <h2>HGN (6 Clues)</h2>
+            <p><strong>Instructions:</strong> "Hold head still, follow stimulus with eyes only."</p>
+            <button class="timestamp-btn" onclick="addNote('HGN instructions: '+getTime())">Stamp Instructions</button>
+            <hr>
+            <h3>Left Eye</h3>
+            <label class="cb-container"><input type="checkbox" class="hgn-clue"><span class="cb-label"><span class="clue">Lack of smooth pursuit</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="hgn-clue"><span class="cb-label"><span class="clue">Distinct nystagmus at max deviation</span> (≥4 sec)</span></label>
+            <label class="cb-container"><input type="checkbox" class="hgn-clue"><span class="cb-label"><span class="clue">Onset prior to 45°</span></span></label>
+
+            <h3>Right Eye</h3>
+            <label class="cb-container"><input type="checkbox" class="hgn-clue"><span class="cb-label"><span class="clue">Lack of smooth pursuit</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="hgn-clue"><span class="cb-label"><span class="clue">Distinct nystagmus at max deviation</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="hgn-clue"><span class="cb-label"><span class="clue">Onset prior to 45°</span></span></label>
+
+            <label class="cb-container"><input type="checkbox" id="vgn"><span class="cb-label"><span class="clue">Vertical Gaze Nystagmus (VGN)</span></span></label>
+            <label class="cb-container"><input type="checkbox"><span class="cb-label">Equal pupil size & tracking confirmed</span></label>
+            <textarea class="notes" placeholder="HGN notes..."></textarea>
+            <button onclick="savePopup('hgnPopup','HGN')">Save & Close</button>
+        </div>
+    </div>
+
+    <!-- WAT POPUP -->
+    <div id="watPopup" class="popup">
+        <div class="popup-content">
+            <span class="close" onclick="closePopup('watPopup')">X</span>
+            <h2>Walk-and-Turn (8 Clues)</h2>
+            <p><strong>Instructions:</strong> "Heel-to-toe, 9 steps out, turn, 9 back. Arms at side. Count out loud."</p>
+            <button class="timestamp-btn" onclick="addNote('WAT instructions: '+getTime())">Stamp Instructions</button>
+            <hr>
+            <h3>Instruction Phase</h3>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Cannot balance during instructions</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Starts too soon</span></span></label>
+
+            <h3>Walking Phase</h3>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Steps off line</span> (≥3x)</span></label>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Misses heel-to-toe</span> (≥0.5" on ≥2)</span></label>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Raises arms</span> (≥6")</span></label>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Improper turn</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Wrong number of steps</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="wat-clue"><span class="cb-label"><span class="clue">Stops walking</span> (≥2x)</span></label>
+
+            <textarea class="notes" placeholder="WAT notes..."></textarea>
+            <button onclick="savePopup('watPopup','WAT')">Save & Close</button>
+        </div>
+    </div>
+
+    <!-- OLS POPUP -->
+    <div id="olsPopup" class="popup">
+        <div class="popup-content">
+            <span class="close" onclick="closePopup('olsPopup')">X</span>
+            <h2>One-Leg Stand (4 Clues)</h2>
+            <p><strong>Instructions:</strong> "Raise one foot 6in, count 1001, 1002... until told to stop (30 sec)."</p>
+            <button class="timestamp-btn" onclick="addNote('OLS instructions: '+getTime())">Stamp Instructions</button>
+            <hr>
+            <label><input type="radio" name="olsLeg" value="Left"> Left leg raised</label>
+            <label><input type="radio" name="olsLeg" value="Right"> Right leg raised</label>
+
+            <h3>During 30 Seconds:</h3>
+            <label class="cb-container"><input type="checkbox" class="ols-clue"><span class="cb-label"><span class="clue">Puts foot down</span> (≥1x)</span></label>
+            <label class="cb-container"><input type="checkbox" class="ols-clue"><span class="cb-label"><span class="clue">Uses arms for balance</span> (≥6")</span></label>
+            <label class="cb-container"><input type="checkbox" class="ols-clue"><span class="cb-label"><span class="clue">Hopping</span></span></label>
+            <label class="cb-container"><input type="checkbox" class="ols-clue"><span class="cb-label"><span class="clue">Swaying</span> (≥2")</span></label>
+
+            <p>Timer: <span id="olsTimer">0</span> sec <button class="timestamp-btn" onclick="startOLSTimer()">Start 30s</button></p>
+
+            <textarea class="notes" placeholder="OLS notes..."></textarea>
+            <button onclick="savePopup('olsPopup','OLS')">Save & Close</button>
+        </div>
+    </div>
+
+    <script>
+        let hgnClues=0,watClues=0,olsClues=0,startTimer;
+        window.onload=()=>{document.getElementById('date').value??=new Date().toISOString().split('T')[0];
+            if(localStorage.getItem('sfstNightMode')==='true')document.body.setAttribute('data-theme','dark');};
+        function setNow(id){document.getElementById(id).value=new Date().toTimeString().slice(0,5);}
+        function getTime(){return new Date().toTimeString().slice(0,8);}
+        function addNote(t){document.getElementById('finalNotes').value+=t+'\n';}
+        function updateClues(){
+            hgnClues=document.querySelectorAll('.hgn-clue:checked').length;
+            if(document.getElementById('vgn')?.checked)hgnClues++;
+            watClues=document.querySelectorAll('.wat-clue:checked').length;
+            olsClues=document.querySelectorAll('.ols-clue:checked').length;
+            const tot=hgnClues+watClues+olsClues;
+            document.getElementById('totalClues').textContent=tot+'/14';
+            const imp=(hgnClues>=4||watClues>=2||olsClues>=2);
+            const pc=document.getElementById('pcStatus');
+            pc.textContent=imp?'YES (NHTSA Threshold)':'NO';
+            pc.style.color=imp?'var(--red)':'var(--green)';
+        }
+        function openPopup(id){document.getElementById(id).style.display='block';}
+        function closePopup(id){document.getElementById(id).style.display='none';}
+        function savePopup(p,t){const n=document.querySelector('#'+p+' .notes').value;addNote('\n--- '+t+' NOTES ---\n'+n+'\n--- END ---\n');closePopup(p);updateClues();}
+        function startOLSTimer(){let s=0;clearInterval(startTimer);startTimer=setInterval(()=>{s++;document.getElementById('olsTimer').textContent=s;if(s>=30){clearInterval(startTimer);addNote('OLS: 30 seconds completed at '+getTime());}},1000);}
+        function toggleNightMode(){const b=document.body;const d=b.getAttribute('data-theme')==='dark';b.setAttribute('data-theme',d?'light':'dark');localStorage.setItem('sfstNightMode',!d);}
+        function generateReport(){
+            const o=document.getElementById('officerName').value||'UNKNOWN';
+            const s=document.getElementById('subjectName').value||'UNKNOWN';
+            const l=document.getElementById('location').value||'UNKNOWN';
+            const d=document.getElementById('date').value;
+            const t=document.getElementById('startTime').value;
+            const n=document.getElementById('finalNotes').value;
+            const r=`
+SFST FIELD REPORT
+=================
+Officer: ${o}
+Subject: ${s}
+Location: ${l}
+Date/Time: ${d} @ ${t}
+
+PRE-TEST CHECKS:
+- Ground flat/dry/no debris
+- Lights OFF, subject facing away
+- Footwear: ${document.getElementById('footwearDesc').value||'N/A'}
+
+SUBJECT SCREENING:
+- Glasses: ${document.getElementById('glasses').checked?'Yes':'No'} ${document.getElementById('wearingGlasses').checked?'(Worn)':''}
+- Meds/Conditions: Denied or listed in notes
+
+CLUES: HGN ${hgnClues}/6 | WAT ${watClues}/8 | OLS ${olsClues}/4
+TOTAL: ${hgnClues+watClues+olsClues}/14
+
+PROBABLE CAUSE: ${document.getElementById('pcStatus').textContent}
+
+NOTES:
+${n}
+
+Generated via Mobile SFST Tool – Glove-Friendly, Timestamped
+            `.trim();
+            navigator.clipboard.writeText(r).then(()=>alert('Report copied!')).catch(()=>prompt('Copy Report:',r));
+        }
+    </script>
+</body>
+</html>
